@@ -1,85 +1,41 @@
-# TECHURJA 2K26 - Cyberpunk Event Website
+# TechUrja 2K26
 
-Full-stack event platform built from the provided PRD and design docs.
+Website for TechUrja 2K26, a college tech festival, with a cyberpunk theme. Visitors browse the events and teams register online.
+
+## What's on it
+
+- Home page with the timeline, events, venue, FAQ and a registration section.
+- A page for every event with rules, timing, venue and coordinators, plus special pages for Robowars and the school events.
+- Registration for each event, with team members and a payment screenshot.
+- Rulebook, team and 2025 archive pages.
 
 ## Stack
 
-- Next.js (App Router) + TypeScript
-- Tailwind CSS
-- Next.js Route Handlers (API)
-- MySQL
-- Prisma ORM
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, Spline for 3D, and Zod to check the forms. Set up for Netlify.
 
-## Implemented Features
-
-- Cyberpunk + controlled brutalist landing page
-- Event listing with category, level, and text search filters
-- Event detail pages (rules, timing, venue, eligibility)
-- Registration flow with form validation
-- Registration API persisted to MySQL via Prisma
-- Event API endpoint for filtered listings
-- Responsive layout for desktop and mobile
-
-## Project Structure
-
-- `docs/` - original planning docs (`prd.md`, `design-doc.md`, `hero.md`, `techstack.md`)
-- `src/app/` - pages and route handlers
-- `src/components/` - reusable UI blocks
-- `src/lib/` - event data and Prisma client
-- `prisma/` - schema and migrations
-
-## Setup
-
-1. Install dependencies
+## Run it
 
 ```bash
 npm install
+npm run dev      # http://localhost:3000
+npm run build
+npm run lint
 ```
 
-2. Configure environment
+To save registrations, set these in `.env`:
 
-```bash
-PROD_DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/techurja2k26"
-```
+| Variable | What it is |
+|---|---|
+| `FTP_HOST` | File server address |
+| `FTP_USER` | User name |
+| `FTP_PASSWORD` | Password |
 
-3. Generate Prisma client and run migrations
+## How registration works
 
-```bash
-npm run prisma:generate
-npm run prisma:migrate -- --name init
-```
+1. `POST /api/register` checks the form and that the event still has places.
+2. The details and payment screenshot are saved to the file server over FTP. This app has no database.
+3. The organisers work through them in [admin-techurja](https://github.com/atreyakamat/admin-techurja).
 
-4. Run development server
+Events are in `src/lib/event-data.ts`, limits in `src/lib/registration-caps.ts` and organisers in `src/lib/team-data.ts`.
 
-```bash
-npm run dev
-```
-
-5. Open app
-
-```text
-http://localhost:3000
-```
-
-## Useful Scripts
-
-- `npm run dev` - start local dev server
-- `npm run build` - production build
-- `npm run lint` - ESLint checks
-- `npm run prisma:generate` - regenerate Prisma client
-- `npm run prisma:migrate -- --name <migration-name>` - create/apply migration
-- `npm run prisma:studio` - browse database records
-
-## API Endpoints
-
-- `GET /api/events` with optional query params:
-	- `search`
-	- `category`
-	- `level`
-- `POST /api/register`
-	- Body: `name`, `email`, `phone`, `institution`, `eventSlug`
-
-## Notes
-
-- The event catalog is seeded in code for fast iteration (`src/lib/event-data.ts`).
-- Registrations are persisted in MySQL (`Registration` model).
+Some files in `docs/` describe an earlier plan that used MySQL and Prisma.
